@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>2D Transformations Playground</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+
+<style>
+input[type=range]{accent-color:#4f46e5;}
+canvas{border-radius:0.5rem;box-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1);}
+</style>
+
+</head>
+
+<body class="bg-gray-50 min-h-screen p-4 md:p-8 font-sans text-gray-800">
+
+<div class="max-w-6xl mx-auto">
+
+<header class="mb-8 text-center">
+<h1 class="text-3xl font-bold text-gray-900 mb-2">
+2D Geometric Transformations
+</h1>
+</header>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+<div>
+<div id="canvas-identity"></div>
+</div>
+
+<div>
+<div id="canvas-translation"></div>
+<input type="range" id="tx" min="-100" max="100" value="50">
+<input type="range" id="ty" min="-100" max="100" value="30">
+</div>
+
+<div>
+<div id="canvas-rotation"></div>
+<input type="range" id="theta" min="-180" max="180" value="45">
+</div>
+
+<div>
+<div id="canvas-scale"></div>
+<input type="range" id="sx" min="-3" max="3" step="0.1" value="1.5">
+<input type="range" id="sy" min="-3" max="3" step="0.1" value="1.5">
+</div>
+
+<div>
+<div id="canvas-shear"></div>
+<input type="range" id="shx" min="-2" max="2" step="0.1" value="0.5">
+<input type="range" id="shy" min="-2" max="2" step="0.1" value="0">
+</div>
+
+<div>
+<div id="canvas-reflection"></div>
+<label><input type="checkbox" id="refx"> Reflect X</label>
+<label><input type="checkbox" id="refy" checked> Reflect Y</label>
+</div>
+
+</div>
+</div>
+
+<script>
+
+const baseShape=[
+{x:-20,y:-40},
+{x:-20,y:40},
+{x:30,y:40},
+{x:30,y:20},
+{x:0,y:20},
+{x:0,y:0},
+{x:20,y:0},
+{x:20,y:-20},
+{x:0,y:-20},
+{x:0,y:-40}
+]
+
+const CANVAS_SIZE=280
+
+function drawGrid(p){
+
+p.stroke(220)
+
+for(let i=-p.width/2;i<p.width/2;i+=20){
+
+p.line(i,-p.height/2,i,p.height/2)
+p.line(-p.width/2,i,p.width/2,i)
+
+}
+
+p.stroke(150)
+p.line(0,-p.height/2,0,p.height/2)
+p.line(-p.width/2,0,p.width/2,0)
+
+}
+
+function ghost(p){
+
+p.fill(200,200,200,100)
+
+p.beginShape()
+
+baseShape.forEach(pt=>p.vertex(pt.x,pt.y))
+
+p.endShape(p.CLOSE)
+
+}
+
+function setupCanvas(p,id){
+
+let canvas=p.createCanvas(CANVAS_SIZE,CANVAS_SIZE)
+canvas.parent(id)
+
+}
+
+function prepare(p){
+
+p.background(255)
+p.translate(p.width/2,p.height/2)
+p.scale(1,-1)
+
+drawGrid(p)
+
+}
+
+new p5(p=>{
+
+p.setup=()=>setupCanvas(p,"canvas-identity")
+
+p.draw=()=>{
+
+prepare(p)
+
+p.fill(100,150,255)
+
+p.beginShape()
+
+baseShape.forEach(pt=>p.vertex(pt.x,pt.y))
+
+p.endShape(p.CLOSE)
+
+}
+
+})
+
+new p5(p=>{
+
+p.setup=()=>setupCanvas(p,"canvas-translation")
+
+p.draw=()=>{
+
+prepare(p)
+
+ghost(p)
+
+let tx=document.getElementById("tx").value
+let ty=document.getElementById("ty").value
+
+p.fill(34,197,94)
+
+p.beginShape()
+
+baseShape.forEach(pt=>{
+
+p.vertex(pt.x+Number(tx),pt.y+Number(ty))
+
+})
+
+p.endShape(p.CLOSE)
+
+}
+
+})
+
+new p5(p=>{
+
+p.setup=()=>setupCanvas(p,"canvas-rotation")
+
+p.draw=()=>{
+
+prepare(p)
+
+ghost(p)
+
+let theta=document.getElementById("theta").value
+let rad=theta*Math.PI/180
+
+let cosT=Math.cos(rad)
+let sinT=Math.sin(rad)
+
+p.fill(168,85,247)
+
+p.beginShape()
+
+baseShape.forEach(pt=>{
+
+let x=pt.x*cosT-pt.y*sinT
+let y=pt.x*sinT+pt.y*cosT
+
+p.vertex(x,y)
+
+})
+
+p.endShape(p.CLOSE)
+
+}
+
+})
+
+new p5(p=>{
+
+p.setup=()=>setupCanvas(p,"canvas-scale")
+
+p.draw=()=>{
+
+prepare(p)
+
+ghost(p)
+
+let sx=document.getElementById("sx").value
+let sy=document.getElementById("sy").value
+
+p.fill(234,179,8)
+
+p.beginShape()
+
+baseShape.forEach(pt=>{
+
+p.vertex(pt.x*sx,pt.y*sy)
+
+})
+
+p.endShape(p.CLOSE)
+
+}
+
+})
+
+new p5(p=>{
+
+p.setup=()=>setupCanvas(p,"canvas-shear")
+
+p.draw=()=>{
+
+prepare(p)
+
+ghost(p)
+
+let shx=document.getElementById("shx").value
+let shy=document.getElementById("shy").value
+
+p.fill(236,72,153)
+
+p.beginShape()
+
+baseShape.forEach(pt=>{
+
+let x=pt.x+pt.y*shx
+let y=pt.y+pt.x*shy
+
+p.vertex(x,y)
+
+})
+
+p.endShape(p.CLOSE)
+
+}
+
+})
+
+new p5(p=>{
+
+p.setup=()=>setupCanvas(p,"canvas-reflection")
+
+p.draw=()=>{
+
+prepare(p)
+
+ghost(p)
+
+let refX=document.getElementById("refx").checked
+let refY=document.getElementById("refy").checked
+
+p.fill(14,165,233)
+
+p.beginShape()
+
+baseShape.forEach(pt=>{
+
+let x=refY?-pt.x:pt.x
+let y=refX?-pt.y:pt.y
+
+p.vertex(x,y)
+
+})
+
+p.endShape(p.CLOSE)
+
+}
+
+})
+
+</script>
+
+</body>
+</html>
